@@ -1,0 +1,595 @@
+diff -ru a/resources/lib/internal_scrapers/__init__.py b/resources/lib/internal_scrapers/__init__.py
+--- a/resources/lib/internal_scrapers/__init__.py	2026-11-28 11:23:33.452844279 +0000
++++ b/resources/lib/internal_scrapers/__init__.py	2026-11-28 11:23:33.484712391 +0000
+@@ -25,11 +25,11 @@
+ 		return []
+ 
+ def enabledCheck(scraper):
+-	parent_dict = {'plexshare': 'plexshare', 'easynews':'easynews', 'filepursuit': 'filepursuit', 'gdrive':'gdrive'}
++	parent_dict = {'plexshare': 'plexshare', 'easynews':'easynews', 'filepursuit': 'filepursuit', 'gdrive':'gdrive', 'aiostreams': 'aiostreams'}
+ 	try:
+ 		parent_setting = parent_dict[scraper]
+ 		#log_utils.log('internal scraper token check: %s ' % (parent_setting), level=log_utils.LOGDEBUG)
+-		if parent_setting == 'easynews':
++		if parent_setting in ('easynews', 'aiostreams'): # credentials live in user/uuid + password, not in a token
+ 			pass
+ 		else:
+ 			if not getSetting(parent_setting + 'token'): return False
+diff -ru a/resources/lib/modules/control.py b/resources/lib/modules/control.py
+--- a/resources/lib/modules/control.py	2026-11-28 11:23:33.453302389 +0000
++++ b/resources/lib/modules/control.py	2026-11-28 11:23:33.485549387 +0000
+@@ -542,6 +542,7 @@
+ 		'alldebrid': getProviderHighlightColor('alldebrid'),
+ 		'premiumize': getProviderHighlightColor('premiumize.me'),
+ 		'easynews': getProviderHighlightColor('easynews'),
++		'aiostreams': getProviderHighlightColor('aiostreams'),
+ 		'plexshare': getProviderHighlightColor('plexshare'),
+ 		'gdrive': getProviderHighlightColor('gdrive'),
+ 		'filepursuit': getProviderHighlightColor('filepursuit'),
+@@ -841,6 +842,8 @@
+ 			setSetting('sources.premiumize.me.color.display', '[COLOR=FF4700B4]FF4700B4[/COLOR]')
+ 			setSetting('sources.easynews.color', 'FF24B301')
+ 			setSetting('sources.easynews.color.display', '[COLOR=FF24B301]FF24B301[/COLOR]')
++			setSetting('sources.aiostreams.color', 'FF2563EB')
++			setSetting('sources.aiostreams.color.display', '[COLOR=FF2563EB]FF2563EB[/COLOR]')
+ 			setSetting('sources.plexshare.color', 'FFAD34FF')
+ 			setSetting('sources.plexshare.color.display', '[COLOR=FFAD34FF]FFAD34FF[/COLOR]')
+ 			setSetting('sources.gdrive.color', 'FFFF4DFF')
+diff -ru a/resources/lib/modules/settings_backup.py b/resources/lib/modules/settings_backup.py
+--- a/resources/lib/modules/settings_backup.py	2026-11-28 11:23:33.454316470 +0000
++++ b/resources/lib/modules/settings_backup.py	2026-11-28 11:23:33.486683338 +0000
+@@ -206,6 +206,7 @@
+ sources.premiumize.me.color
+ sources.torbox.color
+ sources.easynews.color
++sources.aiostreams.color
+ sources.plexshare.color
+ sources.gdrive.color
+ sources.filepursuit.color
+@@ -298,6 +299,14 @@
+ easynews.title.chk
+ easynews.seekable
+ easynews.priority
++aiostreams.enable
++aiostreams.instance
++aiostreams.custom_url
++aiostreams.priority
++aiostreams.exclusive
++aiostreams.passthrough
++aiostreams.adcache
++aiostreams.adcache.source
+ filepursuit.enable
+ filepursuit.priority
+ gdrive.enable
+@@ -534,6 +543,7 @@
+     'offcloud': 'offcloudtoken offcloud.username offcloudAuthInfo',
+     'torbox': 'torboxtoken torbox.username',
+     'easynews': 'easynews.user easynews.password',
++    'aiostreams': 'aiostreams.uuid aiostreams.password',
+     'filepursuit': 'filepursuittoken',
+     'gdrive': 'gdrivetoken',
+     'plexshare': 'plexsharetoken plex.client_id plex.device_id plexshare.sourceTitle plexshare.accessToken plexshare.url',
+@@ -545,7 +555,7 @@
+ ACCOUNT_NAMES = {'trakt': 'Trakt', 'simkl': 'Simkl', 'mdblist': 'MDBList', 'custom': 'Custom Tracking',
+     'floppy': 'Floppy', 'scrob': 'Scrob', 'punchplay': 'PunchPlay', 'realdebrid': 'Real-Debrid',
+     'alldebrid': 'AllDebrid', 'premiumize': 'Premiumize', 'offcloud': 'Offcloud', 'torbox': 'TorBox',
+-    'easynews': 'Easynews', 'filepursuit': 'FilePursuit', 'gdrive': 'Google Drive', 'plexshare': 'Plex',
++    'easynews': 'Easynews', 'aiostreams': 'AIOStreams', 'filepursuit': 'FilePursuit', 'gdrive': 'Google Drive', 'plexshare': 'Plex',
+     'opensubs': 'OpenSubtitles', 'tmdb': 'TMDb', 'fanart': 'Fanart.tv'}
+ SERVICE_IDS = dict(zip(('1', '2', '3', '4', '5', '6', '7'),
+     ('trakt', 'simkl', 'mdblist', 'custom', 'floppy', 'scrob', 'punchplay')))
+@@ -563,7 +573,7 @@
+     for account in SERVICE_IDS.values():
+         key = account + '.markwatched'
+         if preferences.get(key) == 'true': add(account, 'Mark watched with this service')
+-    for account in ('realdebrid', 'alldebrid', 'premiumize', 'offcloud', 'torbox', 'easynews', 'filepursuit', 'gdrive', 'plexshare'):
++    for account in ('realdebrid', 'alldebrid', 'premiumize', 'offcloud', 'torbox', 'easynews', 'aiostreams', 'filepursuit', 'gdrive', 'plexshare'):
+         if preferences.get(account + '.enable') == 'true': add(account, 'Enabled source provider')
+     if preferences.get('subtitles') == 'true': add('opensubs', 'Subtitle downloads')
+     # User API keys affect metadata even when no tracking account is selected.
+@@ -667,7 +677,7 @@
+         'punchplay': (('punchplay.accesstoken', 'punchplay.refreshtoken'),),
+         'realdebrid': (('realdebridtoken',),), 'alldebrid': (('alldebridtoken',),),
+         'premiumize': (('premiumizetoken',),), 'offcloud': (('offcloudtoken',),), 'torbox': (('torboxtoken',),),
+-        'easynews': (('easynews.user',), ('easynews.password',)), 'filepursuit': (('filepursuittoken',),),
++        'easynews': (('easynews.user',), ('easynews.password',)), 'aiostreams': (('aiostreams.uuid',), ('aiostreams.password',)), 'filepursuit': (('filepursuittoken',),),
+         'gdrive': (('gdrivetoken',),), 'plexshare': (('plexsharetoken', 'plexshare.accessToken'),),
+         'opensubs': (('opensubsusername',), ('opensubspassword',)),
+         'tmdb': (('tmdb.apikey', 'tmdb.v4.accesstoken', 'tmdb.v4.readtoken'),), 'fanart': (('fanart_tv.api_key',),),
+diff -ru a/resources/lib/modules/sources.py b/resources/lib/modules/sources.py
+--- a/resources/lib/modules/sources.py	2026-11-28 11:23:33.454379820 +0000
++++ b/resources/lib/modules/sources.py	2026-11-28 11:23:33.486767534 +0000
+@@ -54,6 +54,8 @@
+ 	def __init__(self, all_providers=False, custom_query=False, filterless_scrape=False, rescrapeAll=False):
+ 		self.sources = []
+ 		self.url = None
++		self.url_trusted = False # resolved url comes from a provider whose links may carry no video extension
++		self.aio_ran, self.aio_cached_hashes = False, set() # AllDebrid hashes the user's own AIOStreams reported as cached
+ 		self.scraper_sources = []
+ 		self.uncached_chosen = False
+ 		self.isPrescrape = False
+@@ -537,7 +539,7 @@
+ 						control.sleep(200)
+ 					if not self.url: continue
+ 					# if not any(x in self.url.lower() for x in video_extensions):
+-					if not any(x in self.url.lower() for x in video_extensions) and 'plex.direct:' not in self.url and 'torbox' not in self.url and 'tb-cdn' not in self.url and 'plugin://plugin.video.composite_for_plex' not in self.url:
++					if not (self.url_trusted or any(x in self.url.lower() for x in video_extensions)) and 'plex.direct:' not in self.url and 'torbox' not in self.url and 'tb-cdn' not in self.url and 'plugin://plugin.video.composite_for_plex' not in self.url:
+ 						log_utils.log('Playback not supported for (playItem()): %s' % self.url, level=log_utils.LOGWARNING)
+ 						continue
+ 					if homeWindow.getProperty('umbrella.window_keep_alive') != 'true':
+@@ -900,7 +902,7 @@
+ 								log_utils.log('preResolve failed for : next_sources[i]=%s' % str(next_sources[i]), level=log_utils.LOGWARNING)
+ 							continue
+ 						# if not any(x in url.lower() for x in video_extensions):
+-						if not any(x in self.url.lower() for x in video_extensions) and 'plex.direct:' not in self.url and 'torbox' not in self.url and 'tb-cdn' not in self.url and 'plugin://plugin.video.composite_for_plex' not in self.url:
++						if not (self.url_trusted or any(x in self.url.lower() for x in video_extensions)) and 'plex.direct:' not in self.url and 'torbox' not in self.url and 'tb-cdn' not in self.url and 'plugin://plugin.video.composite_for_plex' not in self.url:
+ 							if self.debuglog:
+ 								log_utils.log('preResolve Playback not supported for (sourcesAutoPlay()): %s' % url, level=log_utils.LOGWARNING)
+ 							continue
+@@ -1087,6 +1089,14 @@
+ 
+ 	def sourcesFilter(self, progressDialog=None):
+ 		if not self.isPrescrape: control.busy()
++		aio_items = [i for i in self.sources if i.get('provider') == 'aiostreams']
++		self.aio_ran = bool(aio_items)
++		self.aio_cached_hashes = {i['hash'] for i in aio_items if i.get('aio_cached') and i.get('aio_service') == 'alldebrid' and i.get('hash')}
++		# optional POV behavior: keep AIOStreams results in the order the instance sent them, with no local filtering/sorting
++		aio_passthrough = []
++		if self.aio_active() and getSetting('aiostreams.passthrough') == 'true':
++			aio_passthrough = [i for i in self.sources if i.get('provider') == 'aiostreams']
++			self.sources = [i for i in self.sources if i.get('provider') != 'aiostreams']
+ 		from resources.lib.modules.episode_mapping import filter_special_sources
+ 		self.sources = filter_special_sources(self.sources, getattr(self, 'scrape_tmdb', ''),
+ 			(getattr(self, 'meta', None) or {}).get('season'), (getattr(self, 'meta', None) or {}).get('episode'))
+@@ -1205,6 +1215,8 @@
+ 			directstart.extend([i for i in direct if i['provider'] == 'gdrive'])
+ 		if getSetting('filepursuit.enable') == 'true':
+ 			directstart.extend([i for i in direct if i['provider'] == 'filepursuit'])
++		if getSetting('aiostreams.enable') == 'true':
++			directstart.extend([i for i in direct if i['provider'] == 'aiostreams'])
+ 		if getSetting('rd_cloud.enabled') == 'true':
+ 			directstart.extend([i for i in direct if i['provider'] == 'rd_cloud'])
+ 		if getSetting('pm_cloud.enabled') == 'true':
+@@ -1218,6 +1230,8 @@
+ 
+ 		# de-dupe cloud/direct entries across providers (keep best one)
+ 		def _key(it):
++			if it.get('provider') == 'aiostreams': # one entry per link, same file from several addons/services is kept
++				return ('aio', it.get('url'))
+ 			if it.get('hash'):
+ 				return ('hash', it['hash'].lower())
+ 			# fallback: (normalized name, rounded size)
+@@ -1241,6 +1255,7 @@
+ 			'gdrive': 'gdrive',
+ 			'plexshare': 'plexshare',
+ 			'filepursuit': 'filepursuit',
++			'aiostreams': 'aiostreams',
+ 		}
+ 
+ 		def _rank(item):
+@@ -1427,7 +1442,7 @@
+ 			filter += [i for i in self.sources if i not in filter]
+ 			self.sources = filter
+ 
+-		self.sources = self.sources[:4000]
++		self.sources = (aio_passthrough + self.sources)[:4000]
+ 		control.hide()
+ 		return self.sources
+ 
+@@ -1516,7 +1531,7 @@
+ 					if control.monitor.abortRequested(): return sysexit()
+ 					url = self.sourcesResolve(items[i])
+ 					# if not any(x in url.lower() for x in video_extensions):
+-					if not any(x in self.url.lower() for x in video_extensions) and 'plex.direct:' not in self.url and 'torbox' not in self.url and 'tb-cdn' not in self.url and 'plugin://plugin.video.composite_for_plex' not in self.url:
++					if not (self.url_trusted or any(x in self.url.lower() for x in video_extensions)) and 'plex.direct:' not in self.url and 'torbox' not in self.url and 'tb-cdn' not in self.url and 'plugin://plugin.video.composite_for_plex' not in self.url:
+ 						log_utils.log('Playback not supported for (sourcesAutoPlay()): %s' % url, level=log_utils.LOGWARNING)
+ 						continue
+ 					if url:
+@@ -1533,6 +1548,7 @@
+ 		try:
+ 			url = item['url']
+ 			self.url = None
++			self.url_trusted = False
+ 			debrid_provider = item['debrid'] if item.get('debrid') else ''
+ 		except: log_utils.error()
+ 		if 'magnet:' in url:
+@@ -1582,6 +1598,16 @@
+ 							return url
+ 						except: pass
+ 					else:
++						if item.get('provider') == 'aiostreams':
++							try:
++								from resources.lib.debrid.aiostreams import AIOStreams
++								resolved = AIOStreams().unrestrict_link(url)
++								if resolved:
++									self.url_trusted = True # AIOStreams/StremThru links often have no file extension
++									self.url = resolved
++									return resolved
++								return
++							except: log_utils.error()
+ 						if item.get('provider') == 'easynews':
+ 							try:
+ 								from resources.lib.debrid.easynews import EasyNews
+@@ -1869,6 +1895,13 @@
+ 		except:
+ 			log_utils.error()
+ 
++	@staticmethod
++	def aio_active():
++		"""AIOStreams is enabled and has an instance + credentials."""
++		return (getSetting('aiostreams.enable') == 'true' and bool(getSetting('aiostreams.uuid').strip())
++				and bool(getSetting('aiostreams.password').strip())
++				and (getSetting('aiostreams.instance') != 'Custom' or bool(getSetting('aiostreams.custom_url').strip())))
++
+ 	def getConstants(self):
+ 		self.metaProperty = 'plugin.video.umbrella.container.meta'
+ 		self.seasonProperty = 'plugin.video.umbrella.container.season'
+@@ -1904,6 +1937,9 @@
+ 		else:
+ 			self.sourceDict = internalSources()
+ 			self.sourceDict.extend(cloudSources())
++		if self.aio_active() and getSetting('aiostreams.exclusive') == 'true':
++			# like POV: AIOStreams supersedes external/internal scrapers, only the debrid cloud scrapers keep running
++			self.sourceDict = [i for i in self.sourceDict if i[0] == 'aiostreams' or i[0].endswith('_cloud')]
+ 		from resources.lib.debrid import premium_hosters
+ 		self.debrid_resolvers = debrid.debrid_resolvers()
+ 		for resolver in ('Real-Debrid', 'Premiumize.me', 'AllDebrid'):
+@@ -1920,6 +1956,7 @@
+ 		#if control.setting('furk.user_name'): self.prem_providers += [('furk', int(getSetting('furk.priority')))]
+ 		if control.setting('gdrivetoken'): self.prem_providers += [('gdrive', int(getSetting('gdrive.priority')))]
+ 		if control.setting('plexsharetoken'): self.prem_providers += [('plexshare', int(getSetting('plexshare.priority')))]
++		if self.aio_active(): self.prem_providers += [('aiostreams', int(getSetting('aiostreams.priority') or 1))]
+ 		self.prem_providers += [(d.name, int(d.sort_priority)) for d in self.debrid_resolvers]
+ 
+ 		def cache_prDict():
+@@ -1997,12 +2034,31 @@
+ 			except: log_utils.error()
+ 		return self.sources
+ 
++	def ad_cached_hashes(self):
++		"""AllDebrid has no cache endpoint any more: ask AIOStreams which hashes are cached (idea from POV)."""
++		if getSetting('aiostreams.adcache') != 'true': return set()
++		try:
++			own = (getSetting('aiostreams.adcache.source') or 'Own instance').startswith('Own')
++			if own and self.aio_ran: return set(self.aio_cached_hashes) # already in the results just scraped, no extra request
++			from resources.lib.debrid import aiostreams as aio
++			if self.mediatype == 'episode': season, episode = homeWindow.getProperty(self.seasonProperty), homeWindow.getProperty(self.episodeProperty)
++			else: season = episode = None
++			check = aio.check_ad_cache_own if own else aio.check_ad_cache
++			return set(check(homeWindow.getProperty(self.imdbProperty), season, episode) or [])
++		except:
++			log_utils.error()
++			return set()
++
+ 	def ad_cache_chk_list(self, torrent_List, hashList):
+ 		if len(torrent_List) == 0: return
+ 		try:
++			cached = self.ad_cached_hashes()
+ 			for i in torrent_List:
+-				if 'package' in i: i.update({'source': 'unchecked (pack) torrent'})
+-				else: i.update({'source': 'unchecked'})
++				is_pack = 'package' in i
++				if cached and (i.get('hash') or '').lower() in cached:
++					i.update({'source': 'cached (pack) torrent' if is_pack else 'cached torrent'})
++				else: # not reported as cached is not the same as uncached, keep it playable as before
++					i.update({'source': 'unchecked (pack) torrent' if is_pack else 'unchecked'})
+ 			return torrent_List
+ 		except: log_utils.error()
+ 
+diff -ru a/resources/lib/windows/source_results.py b/resources/lib/windows/source_results.py
+--- a/resources/lib/windows/source_results.py	2026-11-28 11:23:33.454870364 +0000
++++ b/resources/lib/windows/source_results.py	2026-11-28 11:23:33.487270384 +0000
+@@ -27,6 +27,7 @@
+ 		self.alldebridHighlightColor = self.colors['alldebrid']
+ 		self.premiumizeHighlightColor = self.colors['premiumize']
+ 		self.easynewsHighlightColor = self.colors['easynews']
++		self.aiostreamsHighlightColor = self.colors['aiostreams']
+ 		self.plexHighlightColor = self.colors['plexshare']
+ 		self.gdriveHighlightColor = self.colors['gdrive']
+ 		self.torboxHighlightColor = self.colors['torbox']
+@@ -131,6 +132,8 @@
+ 					cm_list += [('[B]Save to %s Cloud[/B]' % debrid, 'saveToCloud')]
+ 				if chosen_source.getProperty('umbrella.provider').upper() == 'EASYNEWS':
+ 					cm_list += [('[B]Play EasyNews Seekable[/B]', 'playENSeekable')]
++				if chosen_source.getProperty('umbrella.provider').upper() == 'AIOSTREAMS':
++					cm_list += [('[B]Save to AIOStreams Cloud[/B]', 'aioSaveToCloud')]
+ 				chosen_cm_item = dialog.contextmenu([i[0] for i in cm_list])
+ 				if chosen_cm_item == -1: return
+ 				cm_action = cm_list[chosen_cm_item][1]
+@@ -228,6 +231,9 @@
+ 						debrid_icon = easydebrid.ed_icon
+ 					result = transfer_function().create_transfer(magnet)
+ 					if result: notification(message='Sending MAGNET to the %s cloud' % debrid, icon=debrid_icon)
++				elif cm_action == 'aioSaveToCloud':
++					from resources.lib.debrid.aiostreams import AIOStreams
++					AIOStreams().add_to_cloud(chosen_source.getProperty('umbrella.url'))
+ 				elif cm_action == 'playENSeekable':
+ 					from resources.lib.debrid.easynews import EasyNews
+ 					full_url = chosen_source.getProperty('umbrella.url')
+@@ -315,6 +321,8 @@
+ 						else:
+ 							if item.get('provider') == 'easynews':
+ 								providerHighlight = self.easynewsHighlightColor
++							elif item.get('provider') == 'aiostreams':
++								providerHighlight = self.aiostreamsHighlightColor
+ 							elif str(item.get('provider')).lower() == 'plexshare':
+ 								providerHighlight = self.plexHighlightColor
+ 							elif str(item.get('provider')).lower() == 'gdrive':
+@@ -399,6 +407,7 @@
+ 				self.setProperty('umbrella.premiumizecolor', self.premiumizeHighlightColor)
+ 				self.setProperty('umbrella.plexcolor', self.plexHighlightColor)
+ 				self.setProperty('umbrella.easynewscolor', self.easynewsHighlightColor)
++				self.setProperty('umbrella.aiostreamscolor', self.aiostreamsHighlightColor)
+ 				self.setProperty('umbrella.gdrivecolor', self.gdriveHighlightColor)
+ 				self.setProperty('umbrella.filepursuitcolor', self.filePursuitHighlightColor)
+ 				self.setProperty('umbrella.torboxcolor', self.torboxHighlightColor)
+diff -ru a/resources/lib/windows/uncached_results.py b/resources/lib/windows/uncached_results.py
+--- a/resources/lib/windows/uncached_results.py	2026-11-28 11:23:33.455007981 +0000
++++ b/resources/lib/windows/uncached_results.py	2026-11-28 11:23:33.487445149 +0000
+@@ -26,6 +26,7 @@
+ 		self.alldebridHighlightColor = self.colors['alldebrid']
+ 		self.premiumizeHighlightColor = self.colors['premiumize']
+ 		self.easynewsHighlightColor = self.colors['easynews']
++		self.aiostreamsHighlightColor = self.colors['aiostreams']
+ 		self.plexHighlightColor = self.colors['plexshare']
+ 		self.gdriveHighlightColor = self.colors['gdrive']
+ 		self.torboxHighlightColor = self.colors['torbox']
+@@ -178,6 +179,8 @@
+ 						else:
+ 							if item.get('provider') == 'easynews':
+ 								providerHighlight = self.easynewsHighlightColor
++							elif item.get('provider') == 'aiostreams':
++								providerHighlight = self.aiostreamsHighlightColor
+ 							elif str(item.get('provider')).lower() == 'plexshare':
+ 								providerHighlight = self.plexHighlightColor
+ 							elif str(item.get('provider')).lower() == 'gdrive':
+@@ -257,6 +260,7 @@
+ 				self.setProperty('umbrella.premiumizecolor', self.premiumizeHighlightColor)
+ 				self.setProperty('umbrella.plexcolor', self.plexHighlightColor)
+ 				self.setProperty('umbrella.easynewscolor', self.easynewsHighlightColor)
++				self.setProperty('umbrella.aiostreamscolor', self.aiostreamsHighlightColor)
+ 				self.setProperty('umbrella.gdrivecolor', self.gdriveHighlightColor)
+ 				#self.setProperty('umbrella.furkcolor', self.furkHighlightColor)
+ 				self.setProperty('umbrella.filepursuitcolor', self.filePursuitHighlightColor)
+diff -ru a/resources/settings.xml b/resources/settings.xml
+--- a/resources/settings.xml	2026-11-28 11:23:33.455326381 +0000
++++ b/resources/settings.xml	2026-11-28 11:23:33.474753610 +0000
+@@ -2661,6 +2661,31 @@
+ 					</dependencies>
+ 					<control type="edit" format="string"></control>
+ 				</setting>
++				<setting id="sources.aiostreams.color.display" type="string" label="90011" help="">
++					<level>0</level>
++					<default>[COLOR=FF2563EB]FF2563EB[/COLOR]</default> <!-- blue -->
++					<dependencies>
++						<dependency type="visible">
++							<and>
++								<condition operator="is" setting="sources.highlightmethod">1</condition>
++								<condition operator="!is" setting="aiostreams.uuid"/>
++							</and>
++						</dependency>
++					</dependencies>
++					<control type="button" format="action">
++						<data>RunPlugin(plugin://plugin.video.umbrella/?action=colorpicker&amp;setting=sources.aiostreams.color)</data>
++					</control>
++				</setting>
++				<setting id="sources.aiostreams.color" type="string" label="90011" help="">
++					<level>0</level>
++					<default>FF2563EB</default> <!-- blue -->
++					<dependencies>
++						<dependency type="visible">
++							<condition on="property" name="InfoBool">false</condition>
++						</dependency>
++					</dependencies>
++					<control type="edit" format="string"></control>
++				</setting>
+ 				<setting id="sources.plexshare.color.display" type="string" label="40276" help="">
+ 					<level>0</level>
+ 					<default>[COLOR=FFAD34FF]FFAD34FF[/COLOR]</default> <!-- purple -->
+@@ -5219,6 +5244,166 @@
+ 					</control>
+ 				</setting>
+ 			</group>
++			<group id="6" label="90001">
++				<setting id="aiostreams.enable" type="boolean" label="90002" help="">
++					<level>0</level>
++					<default>false</default>
++					<control type="toggle"/>
++				</setting>
++				<setting id="aiostreams.instance" type="string" label="90003" help="" parent="aiostreams.enable">
++					<level>0</level>
++					<default>Kuu</default>
++					<constraints>
++						<options>
++							<option>Kuu</option>
++							<option>Custom</option>
++							<option>Viren</option>
++							<option>Yeb</option>
++							<option>Midnight</option>
++						</options>
++					</constraints>
++					<dependencies>
++						<dependency type="visible">
++							<condition operator="is" setting="aiostreams.enable">true</condition>
++						</dependency>
++					</dependencies>
++					<control type="list" format="string">
++						<heading>90003</heading>
++					</control>
++				</setting>
++				<setting id="aiostreams.custom_url" type="string" label="90004" help="" parent="aiostreams.enable">
++					<level>0</level>
++					<default></default>
++					<constraints>
++						<allowempty>true</allowempty>
++					</constraints>
++					<dependencies>
++						<dependency type="visible">
++							<and>
++								<condition operator="is" setting="aiostreams.enable">true</condition>
++								<condition operator="is" setting="aiostreams.instance">Custom</condition>
++							</and>
++						</dependency>
++					</dependencies>
++					<control type="edit" format="string">
++						<heading>90004</heading>
++					</control>
++				</setting>
++				<setting id="aiostreams.uuid" type="string" label="90005" help="" parent="aiostreams.enable">
++					<level>0</level>
++					<default></default>
++					<constraints>
++						<allowempty>true</allowempty>
++					</constraints>
++					<dependencies>
++						<dependency type="visible">
++							<condition operator="is" setting="aiostreams.enable">true</condition>
++						</dependency>
++					</dependencies>
++					<control type="edit" format="string">
++						<heading>90005</heading>
++					</control>
++				</setting>
++				<setting id="aiostreams.password" type="string" label="90006" help="" parent="aiostreams.enable">
++					<level>0</level>
++					<default></default>
++					<constraints>
++						<allowempty>true</allowempty>
++					</constraints>
++					<dependencies>
++						<dependency type="visible">
++							<condition operator="is" setting="aiostreams.enable">true</condition>
++						</dependency>
++					</dependencies>
++					<control type="edit" format="string">
++						<heading>90006</heading>
++						<hidden>true</hidden>
++					</control>
++				</setting>
++				<setting id="aiostreams.priority" type="integer" label="90007" help="" parent="aiostreams.enable">
++					<level>0</level>
++					<default>1</default>
++					<constraints>
++						<minimum>1</minimum>
++						<step>1</step>
++						<maximum>10</maximum>
++					</constraints>
++					<dependencies>
++						<dependency type="visible">
++							<condition operator="is" setting="aiostreams.enable">true</condition>
++						</dependency>
++					</dependencies>
++					<control type="slider" format="integer">
++						<popup>false</popup>
++					</control>
++				</setting>
++				<setting id="aiostreams.exclusive" type="boolean" label="90008" help="" parent="aiostreams.enable">
++					<level>0</level>
++					<default>true</default>
++					<dependencies>
++						<dependency type="visible">
++							<condition operator="is" setting="aiostreams.enable">true</condition>
++						</dependency>
++					</dependencies>
++					<control type="toggle"/>
++				</setting>
++				<setting id="aiostreams.passthrough" type="boolean" label="90009" help="" parent="aiostreams.enable">
++					<level>0</level>
++					<default>true</default>
++					<dependencies>
++						<dependency type="visible">
++							<condition operator="is" setting="aiostreams.enable">true</condition>
++						</dependency>
++					</dependencies>
++					<control type="toggle"/>
++				</setting>
++				<setting id="aiostreams.adcache" type="boolean" label="90012" help="">
++					<level>0</level>
++					<default>true</default>
++					<dependencies>
++						<dependency type="visible">
++							<condition operator="is" setting="alldebrid.enable">true</condition>
++						</dependency>
++					</dependencies>
++					<control type="toggle"/>
++				</setting>
++				<setting id="aiostreams.adcache.source" type="string" label="90013" help="">
++					<level>0</level>
++					<default>Own instance</default>
++					<constraints>
++						<options>
++							<option>Own instance</option>
++							<option>Public instance (fortheweak.cloud)</option>
++						</options>
++					</constraints>
++					<dependencies>
++						<dependency type="visible">
++							<and>
++								<condition operator="is" setting="alldebrid.enable">true</condition>
++								<condition operator="is" setting="aiostreams.adcache">true</condition>
++							</and>
++						</dependency>
++					</dependencies>
++					<control type="list" format="string">
++						<heading>90013</heading>
++					</control>
++				</setting>
++				<setting id="aiostreamsHelpButton" type="action" label="90010" help="">
++					<level>0</level>
++					<data>RunPlugin(plugin://plugin.video.umbrella/?action=tools_ShowHelp&amp;name=AIOStreams)</data>
++					<constraints>
++						<allowempty>true</allowempty>
++					</constraints>
++					<dependencies>
++						<dependency type="visible">
++							<condition operator="is" setting="aiostreams.enable">true</condition>
++						</dependency>
++					</dependencies>
++					<control type="button" format="action">
++						<close>true</close>
++					</control>
++				</setting>
++			</group>
+ 		</category>
+ 		<category id="accounts(meta)" label="32390" help="40191">
+ 			<group id="1" label="40165">
+diff -ru a/resources/skins/Default/1080i/source_results.xml b/resources/skins/Default/1080i/source_results.xml
+--- a/resources/skins/Default/1080i/source_results.xml	2026-11-28 11:23:33.455834848 +0000
++++ b/resources/skins/Default/1080i/source_results.xml	2026-11-28 11:23:33.488709718 +0000
+@@ -272,6 +272,16 @@
+ 						<visible>String.Contains(ListItem.Property(umbrella.provider),EASYNEWS)+String.IsEqual(Window().Property(umbrella.usecoloricons),1)+String.Contains(ListItem.Property(umbrella.source),DIRECT)</visible>
+ 					</control>
+ 					<control type="image">
++						<description>Quality Icon AIOStreams</description>
++						<left>0</left>
++						<top>0</top>
++						<width>100</width>
++						<height>100</height>
++						<align>left</align>
++						<texture colordiffuse="$INFO[Window().Property(umbrella.aiostreamscolor)]">$INFO[ListItem.Property(umbrella.quality_icon1)]</texture>
++						<visible>String.Contains(ListItem.Property(umbrella.provider),AIOSTREAMS)+String.IsEqual(Window().Property(umbrella.usecoloricons),1)+String.Contains(ListItem.Property(umbrella.source),DIRECT)</visible>
++					</control>
++					<control type="image">
+ 						<description>Quality Icon GDrive</description>
+ 						<left>0</left>
+ 						<top>0</top>
+diff -ru a/resources/skins/Default/1080i/uncached_results.xml b/resources/skins/Default/1080i/uncached_results.xml
+--- a/resources/skins/Default/1080i/uncached_results.xml	2026-11-28 11:23:33.456293888 +0000
++++ b/resources/skins/Default/1080i/uncached_results.xml	2026-11-28 11:23:33.488928047 +0000
+@@ -254,6 +254,16 @@
+ 						<visible>String.Contains(ListItem.Property(umbrella.provider),EASYNEWS)+String.IsEqual(Window().Property(umbrella.usecoloricons),1)+String.Contains(ListItem.Property(umbrella.source),DIRECT)</visible>
+ 					</control>
+ 					<control type="image">
++						<description>Quality Icon AIOStreams</description>
++						<left>0</left>
++						<top>0</top>
++						<width>100</width>
++						<height>100</height>
++						<align>left</align>
++						<texture colordiffuse="$INFO[Window().Property(umbrella.aiostreamscolor)]">$INFO[ListItem.Property(umbrella.quality_icon1)]</texture>
++						<visible>String.Contains(ListItem.Property(umbrella.provider),AIOSTREAMS)+String.IsEqual(Window().Property(umbrella.usecoloricons),1)+String.Contains(ListItem.Property(umbrella.source),DIRECT)</visible>
++					</control>
++					<control type="image">
+ 						<description>Quality Icon GDrive</description>
+ 						<left>0</left>
+ 						<top>0</top>

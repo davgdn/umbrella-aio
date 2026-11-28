@@ -1,0 +1,51 @@
+msgctxt "#90001"
+msgid "AIOStreams"
+msgstr ""
+
+msgctxt "#90002"
+msgid "Enable AIOStreams"
+msgstr ""
+
+msgctxt "#90003"
+msgid "AIOStreams instance"
+msgstr ""
+
+msgctxt "#90004"
+msgid "Custom instance URL (without trailing /)"
+msgstr ""
+
+msgctxt "#90005"
+msgid "AIOStreams UUID"
+msgstr ""
+
+msgctxt "#90006"
+msgid "AIOStreams password"
+msgstr ""
+
+msgctxt "#90007"
+msgid "AIOStreams priority"
+msgstr ""
+
+msgctxt "#90008"
+msgid "Use AIOStreams exclusively (skip other scrapers, keep debrid cloud scrapers)"
+msgstr ""
+
+msgctxt "#90009"
+msgid "Keep AIOStreams order and skip local filters/sorting"
+msgstr ""
+
+msgctxt "#90010"
+msgid "AIOStreams help"
+msgstr ""
+
+msgctxt "#90011"
+msgid "AIOStreams color"
+msgstr ""
+
+msgctxt "#90012"
+msgid "Mark AllDebrid cached torrents using AIOStreams"
+msgstr ""
+
+msgctxt "#90013"
+msgid "AllDebrid cache source"
+msgstr ""

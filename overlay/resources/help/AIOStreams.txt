@@ -1,0 +1,15 @@
+AIOStreams is a Stremio-addon aggregator that returns ready-to-play debrid, usenet and http links. Create or open your instance, then enter its UUID and password here. Pick one of the public instances (Kuu, Viren, Yeb, Midnight) or choose Custom and type the url of your own self-hosted instance (for example https://aio.example.com).
+
+Use AIOStreams exclusively: like POV, only AIOStreams and the debrid cloud scrapers (Real-Debrid, AllDebrid... cloud) are searched; all other internal and external scrapers are skipped. Turn it off to search AIOStreams together with every other provider.
+
+Keep AIOStreams order: results are shown first, in the order your instance sorted them, without Umbrella's quality, size, language and duplicate filters. Turn it off to let Umbrella filter and sort AIOStreams results like any other source.
+
+Scraper timeout: AIOStreams queries many addons at once and can be slow. If results are missing, raise the scraper timeout in the Providers settings.
+
+Context menu: on an AIOStreams result choose Save to AIOStreams Cloud to add that file to the cloud of the debrid service behind it.
+
+Links are resolved when you play them, so they need no file extension.
+
+AllDebrid cache check: AllDebrid no longer offers a cache lookup, so its torrent results appear as unchecked. With this option on, Umbrella uses AIOStreams to find which hashes AllDebrid has cached and marks those as cached; the rest stay unchecked and playable.
+Own instance (default): uses the AllDebrid results that your own AIOStreams already returned for the title, so no extra request is made (if AIOStreams is not being searched, it asks your instance once with your UUID/password). Your AIOStreams configuration needs the AllDebrid service enabled and at least one addon that returns torrent hashes.
+Public instance: like POV, asks aiostreams.fortheweak.cloud with a fixed demo configuration. Only the IMDb id, season and episode are sent, never your credentials.

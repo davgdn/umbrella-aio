@@ -1,0 +1,5 @@
+[B]Update - AIOStreams integration (local build)[/B]
+--[Feature] Added AIOStreams as an internal scraper (Settings > Providers). Public or custom instance, UUID and password, priority, exclusive mode (only AIOStreams + debrid cloud scrapers, as in POV), optional pass-through that keeps the instance order, provider color and a "Save to AIOStreams Cloud" context menu entry.
+--[Feature] AllDebrid torrent results are marked as cached using AIOStreams, like POV (Settings > Providers > AIOStreams). Source: your own instance (reuses its results) or the public one; can be turned off.
+--[Fix] AIOStreams links without a video file extension are no longer rejected at playback.
+
