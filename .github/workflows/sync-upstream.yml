@@ -27,7 +27,10 @@ jobs:
 
       - name: Build (patch + overlay + rename + zips)
         run: python scripts/build.py --upstream /tmp/upstream/matrix/plugin.video.umbrella --github "${{ github.repository }}"
-
+        
+      - name: Install test dependencies
+        run: pip install requests
+        
       - name: Verify and test
         run: |
           python scripts/verify.py
