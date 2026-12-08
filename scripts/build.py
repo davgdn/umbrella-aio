@@ -62,6 +62,22 @@ def apply_patch(addon_dir):
 	if 'fuzz' in result.stdout: log('warning: some hunks applied with fuzz, review the diff of this build')
 
 
+def trust_resolved_urls(addon_dir):
+	"""AIOStreams/StremThru links can lack a video extension, so Umbrella's "is this URL playable?" check must let
+	links resolved by our provider through (self.url_trusted).  Done by pattern instead of patch hunks because
+	upstream rewrites these lines often (6.8.04 replaced the inline check with playable_url())."""
+	path = addon_dir / 'resources' / 'lib' / 'modules' / 'sources.py'
+	text = path.read_text(encoding='utf-8')
+	text, n_new = re.subn(r'(?<!# )if not playable_url\(self\.url, video_extensions\)',
+						  'if not (self.url_trusted or playable_url(self.url, video_extensions))', text)
+	text, n_old = re.subn(r'(?<!# )if not any\(x in self\.url\.lower\(\) for x in video_extensions\)',
+						  'if not (self.url_trusted or any(x in self.url.lower() for x in video_extensions))', text)
+	if n_new + n_old != 3:
+		sys.exit('Expected 3 playable-url checks in sources.py, found %d: upstream changed them again, update trust_resolved_urls()' % (n_new + n_old))
+	path.write_text(text, encoding='utf-8')
+	log('playable-url checks now honour url_trusted (3 places)')
+
+
 def apply_overlay(addon_dir):
 	overlay = ROOT / 'overlay'
 	for path in sorted(overlay.rglob('*')):
@@ -199,6 +215,7 @@ def main():
 	log('upstream Umbrella %s' % upstream_version)
 	copy_upstream(upstream, addon_dir)
 	apply_patch(addon_dir)
+	trust_resolved_urls(addon_dir)
 	apply_overlay(addon_dir)
 	append_strings(addon_dir)
 	prepend_changelog(addon_dir)

@@ -43,6 +43,8 @@ check(not list(addon.rglob('*.rej')) and not list(addon.rglob('*.orig')), 'patch
 sources = (addon / 'resources/lib/modules/sources.py').read_text(encoding='utf-8')
 for marker, minimum in (('aio_active', 4), ('url_trusted', 5), ('ad_cached_hashes', 2), ('aio_passthrough', 2), ("'aiostreams'", 5)):
 	check(sources.count(marker) >= minimum, 'sources.py: marker %r found %d times, expected >= %d' % (marker, sources.count(marker), minimum))
+check(len(re.findall(r'if not \(self\.url_trusted or ', sources)) == 3, 'sources.py: the 3 playable-url checks do not honour url_trusted')
+check(not re.search(r'(?<!# )if not playable_url\(self\.url|(?<!# )if not any\(x in self\.url\.lower\(\) for x in video_extensions\)', sources), 'sources.py: unwrapped playable-url check left')
 check('aiostreams' in (addon / 'resources/lib/internal_scrapers/__init__.py').read_text(encoding='utf-8'), 'scraper not registered')
 for f in ('resources/lib/debrid/aiostreams.py', 'resources/lib/internal_scrapers/aiostreams.py', 'resources/help/AIOStreams.txt',
 		  'resources/artwork/umbrella/aiostreams.png'):
