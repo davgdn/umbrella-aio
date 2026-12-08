@@ -1,6 +1,6 @@
 diff -ru a/resources/lib/internal_scrapers/__init__.py b/resources/lib/internal_scrapers/__init__.py
---- a/resources/lib/internal_scrapers/__init__.py	2026-11-28 11:23:33.452844279 +0000
-+++ b/resources/lib/internal_scrapers/__init__.py	2026-11-28 11:23:33.484712391 +0000
+--- a/resources/lib/internal_scrapers/__init__.py	2026-12-08 08:01:26.281022787 +0000
++++ b/resources/lib/internal_scrapers/__init__.py	2026-12-08 08:01:26.668432240 +0000
 @@ -25,11 +25,11 @@
  		return []
  
@@ -16,8 +16,8 @@ diff -ru a/resources/lib/internal_scrapers/__init__.py b/resources/lib/internal_
  		else:
  			if not getSetting(parent_setting + 'token'): return False
 diff -ru a/resources/lib/modules/control.py b/resources/lib/modules/control.py
---- a/resources/lib/modules/control.py	2026-11-28 11:23:33.453302389 +0000
-+++ b/resources/lib/modules/control.py	2026-11-28 11:23:33.485549387 +0000
+--- a/resources/lib/modules/control.py	2026-12-08 08:01:26.281763035 +0000
++++ b/resources/lib/modules/control.py	2026-12-08 08:01:26.668642565 +0000
 @@ -542,6 +542,7 @@
  		'alldebrid': getProviderHighlightColor('alldebrid'),
  		'premiumize': getProviderHighlightColor('premiumize.me'),
@@ -26,7 +26,7 @@ diff -ru a/resources/lib/modules/control.py b/resources/lib/modules/control.py
  		'plexshare': getProviderHighlightColor('plexshare'),
  		'gdrive': getProviderHighlightColor('gdrive'),
  		'filepursuit': getProviderHighlightColor('filepursuit'),
-@@ -841,6 +842,8 @@
+@@ -845,6 +846,8 @@
  			setSetting('sources.premiumize.me.color.display', '[COLOR=FF4700B4]FF4700B4[/COLOR]')
  			setSetting('sources.easynews.color', 'FF24B301')
  			setSetting('sources.easynews.color.display', '[COLOR=FF24B301]FF24B301[/COLOR]')
@@ -36,8 +36,8 @@ diff -ru a/resources/lib/modules/control.py b/resources/lib/modules/control.py
  			setSetting('sources.plexshare.color.display', '[COLOR=FFAD34FF]FFAD34FF[/COLOR]')
  			setSetting('sources.gdrive.color', 'FFFF4DFF')
 diff -ru a/resources/lib/modules/settings_backup.py b/resources/lib/modules/settings_backup.py
---- a/resources/lib/modules/settings_backup.py	2026-11-28 11:23:33.454316470 +0000
-+++ b/resources/lib/modules/settings_backup.py	2026-11-28 11:23:33.486683338 +0000
+--- a/resources/lib/modules/settings_backup.py	2026-12-08 08:01:26.282856890 +0000
++++ b/resources/lib/modules/settings_backup.py	2026-12-08 08:01:26.668787681 +0000
 @@ -206,6 +206,7 @@
  sources.premiumize.me.color
  sources.torbox.color
@@ -61,7 +61,7 @@ diff -ru a/resources/lib/modules/settings_backup.py b/resources/lib/modules/sett
  filepursuit.enable
  filepursuit.priority
  gdrive.enable
-@@ -534,6 +543,7 @@
+@@ -537,6 +546,7 @@
      'offcloud': 'offcloudtoken offcloud.username offcloudAuthInfo',
      'torbox': 'torboxtoken torbox.username',
      'easynews': 'easynews.user easynews.password',
@@ -69,7 +69,7 @@ diff -ru a/resources/lib/modules/settings_backup.py b/resources/lib/modules/sett
      'filepursuit': 'filepursuittoken',
      'gdrive': 'gdrivetoken',
      'plexshare': 'plexsharetoken plex.client_id plex.device_id plexshare.sourceTitle plexshare.accessToken plexshare.url',
-@@ -545,7 +555,7 @@
+@@ -548,7 +558,7 @@
  ACCOUNT_NAMES = {'trakt': 'Trakt', 'simkl': 'Simkl', 'mdblist': 'MDBList', 'custom': 'Custom Tracking',
      'floppy': 'Floppy', 'scrob': 'Scrob', 'punchplay': 'PunchPlay', 'realdebrid': 'Real-Debrid',
      'alldebrid': 'AllDebrid', 'premiumize': 'Premiumize', 'offcloud': 'Offcloud', 'torbox': 'TorBox',
@@ -78,7 +78,7 @@ diff -ru a/resources/lib/modules/settings_backup.py b/resources/lib/modules/sett
      'opensubs': 'OpenSubtitles', 'tmdb': 'TMDb', 'fanart': 'Fanart.tv'}
  SERVICE_IDS = dict(zip(('1', '2', '3', '4', '5', '6', '7'),
      ('trakt', 'simkl', 'mdblist', 'custom', 'floppy', 'scrob', 'punchplay')))
-@@ -563,7 +573,7 @@
+@@ -566,7 +576,7 @@
      for account in SERVICE_IDS.values():
          key = account + '.markwatched'
          if preferences.get(key) == 'true': add(account, 'Mark watched with this service')
@@ -87,7 +87,7 @@ diff -ru a/resources/lib/modules/settings_backup.py b/resources/lib/modules/sett
          if preferences.get(account + '.enable') == 'true': add(account, 'Enabled source provider')
      if preferences.get('subtitles') == 'true': add('opensubs', 'Subtitle downloads')
      # User API keys affect metadata even when no tracking account is selected.
-@@ -667,7 +677,7 @@
+@@ -670,7 +680,7 @@
          'punchplay': (('punchplay.accesstoken', 'punchplay.refreshtoken'),),
          'realdebrid': (('realdebridtoken',),), 'alldebrid': (('alldebridtoken',),),
          'premiumize': (('premiumizetoken',),), 'offcloud': (('offcloudtoken',),), 'torbox': (('torboxtoken',),),
@@ -97,9 +97,9 @@ diff -ru a/resources/lib/modules/settings_backup.py b/resources/lib/modules/sett
          'opensubs': (('opensubsusername',), ('opensubspassword',)),
          'tmdb': (('tmdb.apikey', 'tmdb.v4.accesstoken', 'tmdb.v4.readtoken'),), 'fanart': (('fanart_tv.api_key',),),
 diff -ru a/resources/lib/modules/sources.py b/resources/lib/modules/sources.py
---- a/resources/lib/modules/sources.py	2026-11-28 11:23:33.454379820 +0000
-+++ b/resources/lib/modules/sources.py	2026-11-28 11:23:33.486767534 +0000
-@@ -54,6 +54,8 @@
+--- a/resources/lib/modules/sources.py	2026-12-08 08:01:26.282936197 +0000
++++ b/resources/lib/modules/sources.py	2026-12-08 08:01:26.669212531 +0000
+@@ -55,6 +55,8 @@
  	def __init__(self, all_providers=False, custom_query=False, filterless_scrape=False, rescrapeAll=False):
  		self.sources = []
  		self.url = None
@@ -108,25 +108,7 @@ diff -ru a/resources/lib/modules/sources.py b/resources/lib/modules/sources.py
  		self.scraper_sources = []
  		self.uncached_chosen = False
  		self.isPrescrape = False
-@@ -537,7 +539,7 @@
- 						control.sleep(200)
- 					if not self.url: continue
- 					# if not any(x in self.url.lower() for x in video_extensions):
--					if not any(x in self.url.lower() for x in video_extensions) and 'plex.direct:' not in self.url and 'torbox' not in self.url and 'tb-cdn' not in self.url and 'plugin://plugin.video.composite_for_plex' not in self.url:
-+					if not (self.url_trusted or any(x in self.url.lower() for x in video_extensions)) and 'plex.direct:' not in self.url and 'torbox' not in self.url and 'tb-cdn' not in self.url and 'plugin://plugin.video.composite_for_plex' not in self.url:
- 						log_utils.log('Playback not supported for (playItem()): %s' % self.url, level=log_utils.LOGWARNING)
- 						continue
- 					if homeWindow.getProperty('umbrella.window_keep_alive') != 'true':
-@@ -900,7 +902,7 @@
- 								log_utils.log('preResolve failed for : next_sources[i]=%s' % str(next_sources[i]), level=log_utils.LOGWARNING)
- 							continue
- 						# if not any(x in url.lower() for x in video_extensions):
--						if not any(x in self.url.lower() for x in video_extensions) and 'plex.direct:' not in self.url and 'torbox' not in self.url and 'tb-cdn' not in self.url and 'plugin://plugin.video.composite_for_plex' not in self.url:
-+						if not (self.url_trusted or any(x in self.url.lower() for x in video_extensions)) and 'plex.direct:' not in self.url and 'torbox' not in self.url and 'tb-cdn' not in self.url and 'plugin://plugin.video.composite_for_plex' not in self.url:
- 							if self.debuglog:
- 								log_utils.log('preResolve Playback not supported for (sourcesAutoPlay()): %s' % url, level=log_utils.LOGWARNING)
- 							continue
-@@ -1087,6 +1089,14 @@
+@@ -1088,6 +1090,14 @@
  
  	def sourcesFilter(self, progressDialog=None):
  		if not self.isPrescrape: control.busy()
@@ -141,7 +123,7 @@ diff -ru a/resources/lib/modules/sources.py b/resources/lib/modules/sources.py
  		from resources.lib.modules.episode_mapping import filter_special_sources
  		self.sources = filter_special_sources(self.sources, getattr(self, 'scrape_tmdb', ''),
  			(getattr(self, 'meta', None) or {}).get('season'), (getattr(self, 'meta', None) or {}).get('episode'))
-@@ -1205,6 +1215,8 @@
+@@ -1206,6 +1216,8 @@
  			directstart.extend([i for i in direct if i['provider'] == 'gdrive'])
  		if getSetting('filepursuit.enable') == 'true':
  			directstart.extend([i for i in direct if i['provider'] == 'filepursuit'])
@@ -150,7 +132,7 @@ diff -ru a/resources/lib/modules/sources.py b/resources/lib/modules/sources.py
  		if getSetting('rd_cloud.enabled') == 'true':
  			directstart.extend([i for i in direct if i['provider'] == 'rd_cloud'])
  		if getSetting('pm_cloud.enabled') == 'true':
-@@ -1218,6 +1230,8 @@
+@@ -1219,6 +1231,8 @@
  
  		# de-dupe cloud/direct entries across providers (keep best one)
  		def _key(it):
@@ -159,7 +141,7 @@ diff -ru a/resources/lib/modules/sources.py b/resources/lib/modules/sources.py
  			if it.get('hash'):
  				return ('hash', it['hash'].lower())
  			# fallback: (normalized name, rounded size)
-@@ -1241,6 +1255,7 @@
+@@ -1242,6 +1256,7 @@
  			'gdrive': 'gdrive',
  			'plexshare': 'plexshare',
  			'filepursuit': 'filepursuit',
@@ -167,7 +149,7 @@ diff -ru a/resources/lib/modules/sources.py b/resources/lib/modules/sources.py
  		}
  
  		def _rank(item):
-@@ -1427,7 +1442,7 @@
+@@ -1428,7 +1443,7 @@
  			filter += [i for i in self.sources if i not in filter]
  			self.sources = filter
  
@@ -176,16 +158,7 @@ diff -ru a/resources/lib/modules/sources.py b/resources/lib/modules/sources.py
  		control.hide()
  		return self.sources
  
-@@ -1516,7 +1531,7 @@
- 					if control.monitor.abortRequested(): return sysexit()
- 					url = self.sourcesResolve(items[i])
- 					# if not any(x in url.lower() for x in video_extensions):
--					if not any(x in self.url.lower() for x in video_extensions) and 'plex.direct:' not in self.url and 'torbox' not in self.url and 'tb-cdn' not in self.url and 'plugin://plugin.video.composite_for_plex' not in self.url:
-+					if not (self.url_trusted or any(x in self.url.lower() for x in video_extensions)) and 'plex.direct:' not in self.url and 'torbox' not in self.url and 'tb-cdn' not in self.url and 'plugin://plugin.video.composite_for_plex' not in self.url:
- 						log_utils.log('Playback not supported for (sourcesAutoPlay()): %s' % url, level=log_utils.LOGWARNING)
- 						continue
- 					if url:
-@@ -1533,6 +1548,7 @@
+@@ -1534,6 +1549,7 @@
  		try:
  			url = item['url']
  			self.url = None
@@ -193,7 +166,7 @@ diff -ru a/resources/lib/modules/sources.py b/resources/lib/modules/sources.py
  			debrid_provider = item['debrid'] if item.get('debrid') else ''
  		except: log_utils.error()
  		if 'magnet:' in url:
-@@ -1582,6 +1598,16 @@
+@@ -1583,6 +1599,16 @@
  							return url
  						except: pass
  					else:
@@ -210,7 +183,7 @@ diff -ru a/resources/lib/modules/sources.py b/resources/lib/modules/sources.py
  						if item.get('provider') == 'easynews':
  							try:
  								from resources.lib.debrid.easynews import EasyNews
-@@ -1869,6 +1895,13 @@
+@@ -1870,6 +1896,13 @@
  		except:
  			log_utils.error()
  
@@ -224,7 +197,7 @@ diff -ru a/resources/lib/modules/sources.py b/resources/lib/modules/sources.py
  	def getConstants(self):
  		self.metaProperty = 'plugin.video.umbrella.container.meta'
  		self.seasonProperty = 'plugin.video.umbrella.container.season'
-@@ -1904,6 +1937,9 @@
+@@ -1905,6 +1938,9 @@
  		else:
  			self.sourceDict = internalSources()
  			self.sourceDict.extend(cloudSources())
@@ -234,7 +207,7 @@ diff -ru a/resources/lib/modules/sources.py b/resources/lib/modules/sources.py
  		from resources.lib.debrid import premium_hosters
  		self.debrid_resolvers = debrid.debrid_resolvers()
  		for resolver in ('Real-Debrid', 'Premiumize.me', 'AllDebrid'):
-@@ -1920,6 +1956,7 @@
+@@ -1921,6 +1957,7 @@
  		#if control.setting('furk.user_name'): self.prem_providers += [('furk', int(getSetting('furk.priority')))]
  		if control.setting('gdrivetoken'): self.prem_providers += [('gdrive', int(getSetting('gdrive.priority')))]
  		if control.setting('plexsharetoken'): self.prem_providers += [('plexshare', int(getSetting('plexshare.priority')))]
@@ -242,7 +215,7 @@ diff -ru a/resources/lib/modules/sources.py b/resources/lib/modules/sources.py
  		self.prem_providers += [(d.name, int(d.sort_priority)) for d in self.debrid_resolvers]
  
  		def cache_prDict():
-@@ -1997,12 +2034,31 @@
+@@ -1998,12 +2035,31 @@
  			except: log_utils.error()
  		return self.sources
  
@@ -277,8 +250,8 @@ diff -ru a/resources/lib/modules/sources.py b/resources/lib/modules/sources.py
  		except: log_utils.error()
  
 diff -ru a/resources/lib/windows/source_results.py b/resources/lib/windows/source_results.py
---- a/resources/lib/windows/source_results.py	2026-11-28 11:23:33.454870364 +0000
-+++ b/resources/lib/windows/source_results.py	2026-11-28 11:23:33.487270384 +0000
+--- a/resources/lib/windows/source_results.py	2026-12-08 08:01:26.283292164 +0000
++++ b/resources/lib/windows/source_results.py	2026-12-08 08:01:26.669653276 +0000
 @@ -27,6 +27,7 @@
  		self.alldebridHighlightColor = self.colors['alldebrid']
  		self.premiumizeHighlightColor = self.colors['premiumize']
@@ -324,8 +297,8 @@ diff -ru a/resources/lib/windows/source_results.py b/resources/lib/windows/sourc
  				self.setProperty('umbrella.filepursuitcolor', self.filePursuitHighlightColor)
  				self.setProperty('umbrella.torboxcolor', self.torboxHighlightColor)
 diff -ru a/resources/lib/windows/uncached_results.py b/resources/lib/windows/uncached_results.py
---- a/resources/lib/windows/uncached_results.py	2026-11-28 11:23:33.455007981 +0000
-+++ b/resources/lib/windows/uncached_results.py	2026-11-28 11:23:33.487445149 +0000
+--- a/resources/lib/windows/uncached_results.py	2026-12-08 08:01:26.283409548 +0000
++++ b/resources/lib/windows/uncached_results.py	2026-12-08 08:01:26.669787665 +0000
 @@ -26,6 +26,7 @@
  		self.alldebridHighlightColor = self.colors['alldebrid']
  		self.premiumizeHighlightColor = self.colors['premiumize']
@@ -352,8 +325,8 @@ diff -ru a/resources/lib/windows/uncached_results.py b/resources/lib/windows/unc
  				#self.setProperty('umbrella.furkcolor', self.furkHighlightColor)
  				self.setProperty('umbrella.filepursuitcolor', self.filePursuitHighlightColor)
 diff -ru a/resources/settings.xml b/resources/settings.xml
---- a/resources/settings.xml	2026-11-28 11:23:33.455326381 +0000
-+++ b/resources/settings.xml	2026-11-28 11:23:33.474753610 +0000
+--- a/resources/settings.xml	2026-12-08 08:01:26.283803274 +0000
++++ b/resources/settings.xml	2026-12-08 08:01:26.670241672 +0000
 @@ -2661,6 +2661,31 @@
  					</dependencies>
  					<control type="edit" format="string"></control>
@@ -554,8 +527,8 @@ diff -ru a/resources/settings.xml b/resources/settings.xml
  		<category id="accounts(meta)" label="32390" help="40191">
  			<group id="1" label="40165">
 diff -ru a/resources/skins/Default/1080i/source_results.xml b/resources/skins/Default/1080i/source_results.xml
---- a/resources/skins/Default/1080i/source_results.xml	2026-11-28 11:23:33.455834848 +0000
-+++ b/resources/skins/Default/1080i/source_results.xml	2026-11-28 11:23:33.488709718 +0000
+--- a/resources/skins/Default/1080i/source_results.xml	2026-12-08 08:01:26.284236005 +0000
++++ b/resources/skins/Default/1080i/source_results.xml	2026-12-08 08:01:26.670845753 +0000
 @@ -272,6 +272,16 @@
  						<visible>String.Contains(ListItem.Property(umbrella.provider),EASYNEWS)+String.IsEqual(Window().Property(umbrella.usecoloricons),1)+String.Contains(ListItem.Property(umbrella.source),DIRECT)</visible>
  					</control>
@@ -574,8 +547,8 @@ diff -ru a/resources/skins/Default/1080i/source_results.xml b/resources/skins/De
  						<left>0</left>
  						<top>0</top>
 diff -ru a/resources/skins/Default/1080i/uncached_results.xml b/resources/skins/Default/1080i/uncached_results.xml
---- a/resources/skins/Default/1080i/uncached_results.xml	2026-11-28 11:23:33.456293888 +0000
-+++ b/resources/skins/Default/1080i/uncached_results.xml	2026-11-28 11:23:33.488928047 +0000
+--- a/resources/skins/Default/1080i/uncached_results.xml	2026-12-08 08:01:26.284863371 +0000
++++ b/resources/skins/Default/1080i/uncached_results.xml	2026-12-08 08:01:26.670989538 +0000
 @@ -254,6 +254,16 @@
  						<visible>String.Contains(ListItem.Property(umbrella.provider),EASYNEWS)+String.IsEqual(Window().Property(umbrella.usecoloricons),1)+String.Contains(ListItem.Property(umbrella.source),DIRECT)</visible>
  					</control>
